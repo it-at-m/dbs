@@ -2,31 +2,23 @@
   <!-- Mobile OffCanvas -->
   <c-offcanvas
     v-if="isMobile"
-    style="background: transparent"
     placement="end"
     :visible="open"
     @hide="emit('close')"
   >
     <c-offcanvas-header
       :style="{
-        height: `${position?.top.value + position?.height.value}px`,
-        background: 'transparent',
+        background: 'white',
         padding: 0,
       }"
     >
       <div style="display: flex" />
       <div style="background: white; height: 100%">
         <muc-button
-          :style="{
-            height: `${position?.height.value}px`,
-            width: `${position?.width.value}px`,
-            position: 'fixed',
-            top: `${position?.top.value}px`,
-            left: `${position?.left.value}px`,
-          }"
           class="light-button"
-          :variant="isMobile ? 'icon' : 'secondary'"
+          variant="secondary"
           icon="close"
+          :icon-only="isMobile"
           icon-shown-left
           @click="emit('close')"
         >
@@ -35,7 +27,7 @@
       </div>
     </c-offcanvas-header>
     <c-offcanvas-body
-      style="background: var(--mde-color-beau-blue-xlight); padding: 0"
+      style="background: white; padding: 0"
     >
       <drop-down-content
         :is-logged-in="isLoggedIn"
