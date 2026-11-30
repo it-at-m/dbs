@@ -127,8 +127,10 @@ function signOut(): void {
 .light-button,
 .light-button:hover,
 .light-button:focus {
-  background-color: var(--mde-color-beau-blue-xlight);
+  background-color: var(--mde-color-palette-neutral-100);
   color: var(--mde-color-blue);
   border-color: transparent;
+  padding: 0.875rem;
+  margin: 0.875rem;
 }
 </style>
