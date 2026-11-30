@@ -15,11 +15,7 @@
     <!-- Muenchen.de-Styles -->
     <link
       rel="stylesheet"
-      href="https://assets.muenchen.de/mde/1.1.23/css/fonts.css"
-    />
-    <link
-      rel="stylesheet"
-      href="https://assets.muenchen.de/mde/1.1.23/css/style.css"
+      href="https://assets.muenchen.de/mde/1.2.3/css/index.css"
     />
 
     <!-- built files will be auto injected -->
@@ -35,19 +31,95 @@
         werden.</strong
       >
     </noscript>
+    <m-header
+      menu-mode="offcanvas"
+      style="--header-main-height: 86px"
+    >
+      <header class="m-header">
+        <div class="m-header__main">
+          <div class="m-header__main-bar">
+            <div class="m-header__container">
+              <a
+                class="m-logo m-header__branding"
+                href="https://www.muenchen.de/"
+              >
+                <img
+                  class="m-logo__image"
+                  src="/dam/jcr:a97175bc-8e5c-4807-8d42-afe5c24ce2b3/muenchen-logo.svg"
+                  alt=""
+                  width="244"
+                  height="48"
+                />
+                <img
+                  class="m-logo__image m-logo__image--print"
+                  src="/dam/jcr:a97175bc-8e5c-4807-8d42-afe5c24ce2b3/muenchen-logo.svg"
+                  alt=""
+                  width="244"
+                  height="48"
+                />
+              </a>
+              <div class="m-header__actions">
+                <dbs-login
+                  style="
+                    border-radius: var(--mde-component-button-border-radius);
+                  "
+                  kc-url="http://keycloak:8100/auth"
+                  kc-realm="local_realm"
+                  kc-client-id="local"
+                  overview-link="http://localhost:5173/"
+                  ticket-link="http://localhost:5173/"
+                  appointment-link="http://localhost:5173/"
+                  checklist-link="http://localhost:5173/"
+                ></dbs-login>
 
-    <div style="display: flex; padding: 50px">
-      <div style="flex-grow: 3"></div>
-      <dbs-login
-        kc-url="http://keycloak:8100/auth"
-        kc-realm="local_realm"
-        kc-client-id="local"
-        overview-link="http://localhost:5173/"
-        ticket-link="http://localhost:5173/"
-        appointment-link="http://localhost:5173/"
-        checklist-link="http://localhost:5173/"
-      ></dbs-login>
-    </div>
+                <button
+                  type="button"
+                  class="m-header__trigger m-header__trigger--search"
+                  aria-controls="sb-header-search-2"
+                  aria-expanded="false"
+                  aria-haspopup="dialog"
+                >
+                  <m-icon
+                    class="m-header__trigger-icon"
+                    name="search"
+                    aria-hidden="true"
+                    ><!---->
+                    <svg
+                      aria-hidden="true"
+                      class="icon"
+                    >
+                      <use href="#m-icon-search"></use>
+                    </svg>
+                  </m-icon>
+                  <span class="m-header__trigger-label">Suche</span>
+                </button>
+                <button
+                  type="button"
+                  class="m-header__trigger m-header__trigger--menu"
+                  aria-controls="sb-header-menu-2"
+                  aria-expanded="false"
+                  aria-haspopup="dialog"
+                >
+                  <m-icon
+                    class="m-header__trigger-icon"
+                    name="menu"
+                    aria-hidden="true"
+                    ><!---->
+                    <svg
+                      aria-hidden="true"
+                      class="icon"
+                    >
+                      <use href="#m-icon-menu"></use>
+                    </svg>
+                  </m-icon>
+                  <span class="m-header__trigger-label">Menü</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+    </m-header>
 
     <div>
       <h1>Login Request Event Tester</h1>
