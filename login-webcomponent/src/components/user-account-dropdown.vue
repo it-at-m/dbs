@@ -26,9 +26,7 @@
         </muc-button>
       </div>
     </c-offcanvas-header>
-    <c-offcanvas-body
-      style="background: white; padding: 0"
-    >
+    <c-offcanvas-body style="background: white; padding: 0">
       <drop-down-content
         :is-logged-in="isLoggedIn"
         :user-properties="userProperties"
@@ -48,9 +46,8 @@
       }"
       :style="{
         left: `${
-                position?.left.value -
-                (DROPDOWN_WIDTH_PXL - position?.width.value)
-              }px`,
+          position?.left.value - (DROPDOWN_WIDTH_PXL - position?.width.value)
+        }px`,
         width: `${DROPDOWN_WIDTH_PXL}px`,
       }"
     >
@@ -72,7 +69,6 @@ import type { Ref } from "vue";
 
 import { COffcanvas, COffcanvasBody, COffcanvasHeader } from "@coreui/vue";
 import { MucButton } from "@muenchen/muc-patternlab-vue";
-import { useWindowSize } from "@vueuse/core";
 
 import DropDownContent from "@/components/DropDownContent.vue";
 
@@ -96,8 +92,6 @@ const { open, isLoggedIn, isMobile, userProperties, links, position } =
   }>();
 
 const emit = defineEmits<(e: "login" | "logout" | "close") => void>();
-
-const { width: displayWidth } = useWindowSize();
 
 const DROPDOWN_WIDTH_PXL = 480;
 
