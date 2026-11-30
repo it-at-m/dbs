@@ -1,6 +1,6 @@
 <template>
   <link
-    href="https://assets.muenchen.de/mde/1.1.23/css/style.css"
+    href="https://assets.muenchen.de/mde/1.2.3/css/index.css"
     rel="stylesheet"
     @load="stylesLoaded = true"
   />
@@ -83,7 +83,7 @@ const stylesLoaded = ref(false);
 <style>
 @import "@muenchen/muc-patternlab-vue/assets/css/custom-style.css";
 @import "@muenchen/muc-patternlab-vue/style.css";
-@import "@coreui/coreui/dist/css/coreui.min.css";
+@import "assets/css/coreui-offcanvas.min.css";
 
 :host {
   font-family:

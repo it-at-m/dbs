@@ -35,7 +35,7 @@
       </div>
     </c-offcanvas-header>
     <c-offcanvas-body
-      style="background: var(--color-neutrals-blue-xlight); padding: 0"
+      style="background: var(--mde-color-beau-blue-xlight); padding: 0"
     >
       <drop-down-content
         :is-logged-in="isLoggedIn"
@@ -124,7 +124,6 @@ function signOut(): void {
 
 <style scoped>
 .muc-dropdown {
-  background: var(--color-neutrals-blue-xlight);
   display: none;
   position: absolute;
   height: auto;
@@ -140,8 +139,8 @@ function signOut(): void {
 .light-button,
 .light-button:hover,
 .light-button:focus {
-  background-color: var(--color-neutrals-blue-xlight);
-  color: var(--color-brand-main-blue);
+  background-color: var(--mde-color-beau-blue-xlight);
+  color: var(--mde-color-blue);
   border-color: transparent;
 }
 </style>

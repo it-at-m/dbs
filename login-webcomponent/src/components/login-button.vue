@@ -6,7 +6,8 @@
     }"
     :icon="buttonIcon"
     :icon-shown-left="!isMobile"
-    :variant="!isMobile ? 'primary' : 'icon'"
+    variant="primary"
+    :icon-only="isMobile"
     @click="handleClick"
   >
     <span
@@ -59,12 +60,13 @@ const buttonIcon = computed(() =>
 </script>
 
 <style scoped>
-/* Add light button color*/
+/* Add light button color
 .light-button,
 .light-button:hover,
 .light-button:focus {
-  background-color: var(--color-neutrals-blue-xlight);
-  color: var(--color-brand-main-blue);
+  background-color: var(--mde-color-beau-blue-xlight);
+  color: var(--mde-color-blue);
   border-color: transparent;
 }
+**/
 </style>
