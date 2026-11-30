@@ -60,7 +60,7 @@ const buttonIcon = computed(() =>
 </script>
 
 <style scoped>
-/* Add light button color
+/* Add light button color **/
 .light-button,
 .light-button:hover,
 .light-button:focus {
@@ -68,5 +68,4 @@ const buttonIcon = computed(() =>
   color: var(--mde-color-blue);
   border-color: transparent;
 }
-**/
 </style>
