@@ -47,14 +47,10 @@
         show: open,
       }"
       :style="{
-        left:
-          displayWidth <= 1840
-            ? `${
+        left: `${
                 position?.left.value -
                 (DROPDOWN_WIDTH_PXL - position?.width.value)
-              }px`
-            : null,
-        right: displayWidth > 1840 ? '4rem' : null,
+              }px`,
         width: `${DROPDOWN_WIDTH_PXL}px`,
       }"
     >
