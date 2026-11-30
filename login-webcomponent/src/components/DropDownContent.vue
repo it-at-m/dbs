@@ -2,7 +2,7 @@
   <div v-if="isLoggedIn && userProperties">
     <h2 class="muc-dropdown-header muc-dropdown-border-bottom">
       <span class="visually-hidden"> Mein Bereich: </span>
-      <span class="mde-b1">
+      <span class="mde-b1 mde-bold">
         {{ userProperties.personname }}
       </span>
       <span v-if="userProperties.additionalInfoOrganization">
