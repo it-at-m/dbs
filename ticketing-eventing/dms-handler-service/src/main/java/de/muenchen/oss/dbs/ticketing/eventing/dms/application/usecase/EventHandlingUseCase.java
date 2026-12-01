@@ -4,6 +4,7 @@ import de.muenchen.oss.dbs.ticketing.eai.client.model.ArticleAttachment;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.ArticleInternal;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.TicketHistory;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.TicketInternal;
+import de.muenchen.oss.dbs.ticketing.eai.client.model.UpdateTicketDTOV2;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.User;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.HtmlGenerationOutPort;
@@ -43,6 +44,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     private final TicketingOutPort ticketingOutPort;
 
     @Override
+    @SuppressWarnings("PMD.CyclomaticComplexity")
     public void handleEvent(final Event event) {
         // check if should handle event
         if (!isRelevantEvent(event)) {
@@ -74,13 +76,29 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                 return;
             }
 
-            final List<DmsContentObjectRequest> attachmentsContentObjects = processTicketHistoryAndCommunication(ticket, articles, dmsTarget);
+            final List<DmsContentObjectInfo> dmsContentObjectInfos = dmsOutPort.getIncomingContentObjects(dmsTarget);
+
+            if (!isPresent(ticket.getEakteWiederaufsetzpunkt())
+                    && !dmsContentObjectInfos.isEmpty()
+                    && getContentObject(dmsContentObjectInfos, HISTORY_FILENAME, HISTORY_FILEEXTENSION) != null) {
+                log.debug("Incoming is already in use");
+                return;
+            }
+
+            final List<DmsContentObjectRequest> attachmentsContentObjects = processTicketHistoryAndCommunication(ticket, articles, dmsTarget,
+                    dmsContentObjectInfos);
 
             attachmentsContentObjects.addAll(generateAttachmentsContentObjects(ticket, articles));
 
             if (!attachmentsContentObjects.isEmpty()) {
                 dmsOutPort.addContentObjectsToIncoming(dmsTarget, attachmentsContentObjects);
             }
+
+            final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
+            updateTicketDTO.setId(ticket.getId());
+            updateTicketDTO.setEakteWiederaufsetzpunkt(articles.getLast().getId());
+
+            ticketingOutPort.updateTicket(updateTicketDTO, null);
 
             log.info("Event handled successfully");
         } catch (final Exception e) {
@@ -114,14 +132,12 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     }
 
     private List<DmsContentObjectRequest> processTicketHistoryAndCommunication(final TicketInternal ticket, final List<ArticleInternal> articles,
-            final DmsTarget dmsTarget) {
+            final DmsTarget dmsTarget, final List<DmsContentObjectInfo> dmsContentObjectInfos) {
         final List<DmsContentObjectRequest> addToIncomingContentObject = new ArrayList<>(List.of());
         final TicketHistory ticketHistory = ticketingOutPort.getTicketHistory(ticket.getId());
         final DmsContentObjectRequest historyContentObject = generateHistoryContentObject(ticketHistory);
 
         final DmsContentObjectRequest communicationContentObject = generateCommunicationContentObject(ticket, articles);
-
-        final List<DmsContentObjectInfo> dmsContentObjectInfos = dmsOutPort.getIncomingContentObjects(dmsTarget);
 
         if (dmsContentObjectInfos.isEmpty()) {
             addToIncomingContentObject.add(historyContentObject);

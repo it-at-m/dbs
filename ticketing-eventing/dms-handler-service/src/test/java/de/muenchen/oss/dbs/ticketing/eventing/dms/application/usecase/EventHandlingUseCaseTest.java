@@ -13,6 +13,7 @@ import de.muenchen.oss.dbs.ticketing.eai.client.model.ArticleAttachment;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.ArticleInternal;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.TicketHistory;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.TicketInternal;
+import de.muenchen.oss.dbs.ticketing.eai.client.model.UpdateTicketDTOV2;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.User;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.HtmlGenerationOutPort;
@@ -148,6 +149,33 @@ class EventHandlingUseCaseTest {
     }
 
     @Test
+    void ignoresEvent_whenIncomingContainsFilesAndNoWiederaufsetzpunktIsSet() {
+        // Given
+        final ArticleInternal article1 = createArticle(ARTICLE_1, null);
+        final ArticleAttachment attachment1 = createAttachment("id1", "filename_1");
+        final ArticleAttachment attachment2 = createAttachment("id2", "filename_2");
+        final ArticleInternal article2 = createArticle(ARTICLE_2, List.of(attachment1, attachment2));
+        final TicketInternal ticket = createTicket(INCOMING_COO_WITH_CONTENT_OBJECTS, JOBPOSITION, null, List.of(article1, article2));
+
+        // When
+        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
+        when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
+
+        final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_WITH_CONTENT_OBJECTS);
+        eventHandlingUseCase.handleEvent(event);
+
+        // Then
+        verify(ticketingOutPort).getTicket(TICKET_ID);
+        verify(dmsOutPort).getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS);
+        verify(ticketingOutPort, never()).getAttachmentContent(any(), any(), any());
+        verify(ticketingOutPort, never()).updateTicket(any(), any());
+        verify(dmsOutPort, never()).updateContentObject(any(), any());
+        verify(dmsOutPort, never()).addContentObjectsToIncoming(any(), any());
+        verifyNoInteractions(htmlGenerationOutPort);
+    }
+
+    @Test
     void addsHistoryAndCommunication_whenIncomingIsEmpty() {
         // Given
         final ArticleInternal article1 = createArticle(ARTICLE_1, null);
@@ -166,6 +194,7 @@ class EventHandlingUseCaseTest {
         final ArgumentCaptor<List<DmsContentObjectRequest>> captor = ArgumentCaptor.forClass(List.class);
 
         verify(ticketingOutPort).getTicket(TICKET_ID);
+        verify(ticketingOutPort).updateTicket(createUpdateTicketDTO(), null);
         verify(dmsOutPort).addContentObjectsToIncoming(eq(INCOMING_TARGET_EMPTY_CONTENT_OBJECTS), captor.capture());
         verify(ticketingOutPort, never()).getAttachmentContent(any(), any(), any());
         verify(dmsOutPort, never()).updateContentObject(any(), any());
@@ -181,23 +210,7 @@ class EventHandlingUseCaseTest {
     }
 
     @Test
-    void addsAttachments_whenIncomingAlreadyContainsGeneratedFiles() {
-        // Given
-        final ArticleInternal article1 = createArticle(ARTICLE_1, null);
-        final ArticleAttachment attachment1 = createAttachment("id1", "filename_1");
-        final ArticleAttachment attachment2 = createAttachment("id2", "filename_2");
-        final ArticleInternal article2 = createArticle(ARTICLE_2, List.of(attachment1, attachment2));
-        final TicketInternal ticket = createTicket(INCOMING_COO_WITH_CONTENT_OBJECTS, JOBPOSITION, null, List.of(article1, article2));
-
-        // When
-        mockingByGivenAttachments(ticket, article2, attachment1, attachment2);
-
-        // Then
-        assertByGivenAttachments(attachment1, attachment2);
-    }
-
-    @Test
-    void addsAttachments_whenWiederaufsetzpunktIsSet() {
+    void addsAttachments_whenIncomingContainsFilesAndWiederaufsetzpunktIsSet() {
         // Given
         final ArticleAttachment attachmentSaved1 = createAttachment("idSaved1", "filename_saved_1");
         final ArticleAttachment attachmentSaved2 = createAttachment("idSaved2", "filename_saved_2");
@@ -208,10 +221,25 @@ class EventHandlingUseCaseTest {
         final TicketInternal ticket = createTicket(INCOMING_COO_WITH_CONTENT_OBJECTS, JOBPOSITION, ARTICLE_1, List.of(article1, article2));
 
         // When
-        mockingByGivenAttachments(ticket, article2, attachment1, attachment2);
+        mockingByGivenTicket(ticket);
+        when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
+        when(ticketingOutPort.getAttachmentContent(TICKET_ID, article2.getId(), attachment1.getId())).thenReturn(new ByteArrayInputStream(ATTACHMENT_1_BYTES));
+        when(ticketingOutPort.getAttachmentContent(TICKET_ID, article2.getId(), attachment2.getId())).thenReturn(new ByteArrayInputStream(ATTACHMENT_2_BYTES));
 
         // Then
-        assertByGivenAttachments(attachment1, attachment2);
+        final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_WITH_CONTENT_OBJECTS);
+        eventHandlingUseCase.handleEvent(event);
+
+        final ArgumentCaptor<List<DmsContentObjectRequest>> captor = ArgumentCaptor.forClass(List.class);
+        verify(ticketingOutPort).getTicket(TICKET_ID);
+        verify(ticketingOutPort).updateTicket(createUpdateTicketDTO(), null);
+        verify(dmsOutPort).addContentObjectsToIncoming(eq(INCOMING_TARGET_WITH_CONTENT_OBJECTS), captor.capture());
+        verify(dmsOutPort, times(2)).updateContentObject(any(DmsTarget.class), any(DmsContentObjectRequest.class));
+        assertThat(captor.getValue())
+                .extracting(DmsContentObjectRequest::name)
+                .containsExactly(
+                        attachment1.getId() + "_" + attachment1.getFilename(),
+                        attachment2.getId() + "_" + attachment2.getFilename());
     }
 
     private void mockingByGivenTicket(final TicketInternal ticket) {
@@ -228,30 +256,6 @@ class EventHandlingUseCaseTest {
         when(ticketingOutPort.getUserInfo(OWNER_ID)).thenReturn(owner);
         when(htmlGenerationOutPort.generateHistoryHtml(HISTORY)).thenReturn(GENERATED_HISTORY);
         when(htmlGenerationOutPort.generateCommunicationHtml(ticket, ticket.getArticles(), customer, owner)).thenReturn(GENERATED_COMMUNICATION);
-    }
-
-    private void mockingByGivenAttachments(final TicketInternal ticket, final ArticleInternal article, final ArticleAttachment attachment1,
-            final ArticleAttachment attachment2) {
-        mockingByGivenTicket(ticket);
-        when(ticketingOutPort.getAttachmentContent(TICKET_ID, article.getId(), attachment1.getId())).thenReturn(new ByteArrayInputStream(ATTACHMENT_1_BYTES));
-        when(ticketingOutPort.getAttachmentContent(TICKET_ID, article.getId(), attachment2.getId())).thenReturn(new ByteArrayInputStream(ATTACHMENT_2_BYTES));
-        when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
-    }
-
-    private void assertByGivenAttachments(final ArticleAttachment attachment1,
-            final ArticleAttachment attachment2) {
-        final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_WITH_CONTENT_OBJECTS);
-        eventHandlingUseCase.handleEvent(event);
-
-        final ArgumentCaptor<List<DmsContentObjectRequest>> captor = ArgumentCaptor.forClass(List.class);
-        verify(ticketingOutPort).getTicket(TICKET_ID);
-        verify(dmsOutPort).addContentObjectsToIncoming(eq(INCOMING_TARGET_WITH_CONTENT_OBJECTS), captor.capture());
-        verify(dmsOutPort, times(2)).updateContentObject(any(DmsTarget.class), any(DmsContentObjectRequest.class));
-        assertThat(captor.getValue())
-                .extracting(DmsContentObjectRequest::name)
-                .containsExactly(
-                        attachment1.getId() + "_" + attachment1.getFilename(),
-                        attachment2.getId() + "_" + attachment2.getFilename());
     }
 
     private TicketInternal createTicket(final String eakteCooTarget, final String eakteJobposition, final String eakteWiederaufsetzpunkt,
@@ -283,6 +287,13 @@ class EventHandlingUseCaseTest {
         attachment.setId(attachmentId);
         attachment.setFilename(filename);
         return attachment;
+    }
+
+    private UpdateTicketDTOV2 createUpdateTicketDTO() {
+        final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
+        updateTicketDTO.setId(TICKET_ID);
+        updateTicketDTO.setEakteWiederaufsetzpunkt(ARTICLE_2);
+        return updateTicketDTO;
     }
 
 }
