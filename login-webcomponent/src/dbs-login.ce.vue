@@ -86,9 +86,8 @@ const stylesLoaded = ref(false);
 @import "assets/css/coreui-offcanvas.min.css";
 
 :host {
-  font-family:
-    Open Sans,
-    sans-serif;
+  font-family: var(--mde-typography-font-family-base);
+  background: transparent;
 }
 
 /**
