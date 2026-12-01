@@ -2,7 +2,7 @@
   <div v-if="isLoggedIn && userProperties">
     <h2 class="muc-dropdown-header muc-dropdown-border-bottom">
       <span class="visually-hidden"> Mein Bereich: </span>
-      <span class="muc-dropdown-header-headline">
+      <span class="mde-b1 mde-bold">
         {{ userProperties.personname }}
       </span>
       <span v-if="userProperties.additionalInfoOrganization">
@@ -17,7 +17,7 @@
             class="muc-dropdown-element muc-dropdown-first-link muc-dropdown-border-bottom"
             tabindex="0"
             target="_self"
-            label="Zu meiner Übersicht"
+            label="Zur Übersicht"
             :href="links.overviewLink"
             no-underline
           />
@@ -111,13 +111,6 @@ const emit = defineEmits(["click-sign-in", "click-sign-out"]);
   display: block;
 }
 
-.muc-dropdown-header-headline {
-  font-family: "Roboto Condensed", Arial, sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
 /* First dropdown link styles */
 .muc-dropdown-first-link {
   font-weight: 700;
@@ -125,18 +118,12 @@ const emit = defineEmits(["click-sign-in", "click-sign-out"]);
 
 /* Dropdown element styles */
 .muc-dropdown-element {
-  background: white;
   display: block;
 }
 
 /* Hover effects of clickable dropdown elements */
 .muc-dropdown-element:hover {
-  background: var(--color-neutrals-blue-xlight);
-}
-
-/* Text color  */
-.muc-dropdown-content p {
-  color: var(--color-neutrals-grey);
+  background: var(--mde-color-beau-blue-xlight);
 }
 
 /* Dropdown login element styles */
@@ -172,12 +159,12 @@ const emit = defineEmits(["click-sign-in", "click-sign-out"]);
 
 /* Border bottom style */
 .muc-dropdown-border-bottom {
-  border-bottom: 1px solid var(--color-neutrals-blue) !important;
+  border-bottom: 1px solid var(--mde-color-beau-blue) !important;
 }
 
 /* Border top style */
 .muc-dropdown-border-top {
-  border-top: 1px solid var(--color-neutrals-blue) !important;
+  border-top: 1px solid var(--mde-color-beau-blue) !important;
 }
 
 /* No color change on hover over links */

@@ -2,31 +2,23 @@
   <!-- Mobile OffCanvas -->
   <c-offcanvas
     v-if="isMobile"
-    style="background: transparent"
     placement="end"
     :visible="open"
     @hide="emit('close')"
   >
     <c-offcanvas-header
       :style="{
-        height: `${position?.top.value + position?.height.value}px`,
-        background: 'transparent',
+        background: 'white',
         padding: 0,
       }"
     >
       <div style="display: flex" />
       <div style="background: white; height: 100%">
         <muc-button
-          :style="{
-            height: `${position?.height.value}px`,
-            width: `${position?.width.value}px`,
-            position: 'fixed',
-            top: `${position?.top.value}px`,
-            left: `${position?.left.value}px`,
-          }"
           class="light-button"
-          :variant="isMobile ? 'icon' : 'secondary'"
+          variant="secondary"
           icon="close"
+          :icon-only="isMobile"
           icon-shown-left
           @click="emit('close')"
         >
@@ -34,9 +26,7 @@
         </muc-button>
       </div>
     </c-offcanvas-header>
-    <c-offcanvas-body
-      style="background: var(--color-neutrals-blue-xlight); padding: 0"
-    >
+    <c-offcanvas-body style="background: white; padding: 0">
       <drop-down-content
         :is-logged-in="isLoggedIn"
         :user-properties="userProperties"
@@ -55,14 +45,9 @@
         show: open,
       }"
       :style="{
-        left:
-          displayWidth <= 1840
-            ? `${
-                position?.left.value -
-                (DROPDOWN_WIDTH_PXL - position?.width.value)
-              }px`
-            : null,
-        right: displayWidth > 1840 ? '4rem' : null,
+        left: `${
+          position?.left.value - (DROPDOWN_WIDTH_PXL - position?.width.value)
+        }px`,
         width: `${DROPDOWN_WIDTH_PXL}px`,
       }"
     >
@@ -84,7 +69,6 @@ import type { Ref } from "vue";
 
 import { COffcanvas, COffcanvasBody, COffcanvasHeader } from "@coreui/vue";
 import { MucButton } from "@muenchen/muc-patternlab-vue";
-import { useWindowSize } from "@vueuse/core";
 
 import DropDownContent from "@/components/DropDownContent.vue";
 
@@ -109,8 +93,6 @@ const { open, isLoggedIn, isMobile, userProperties, links, position } =
 
 const emit = defineEmits<(e: "login" | "logout" | "close") => void>();
 
-const { width: displayWidth } = useWindowSize();
-
 const DROPDOWN_WIDTH_PXL = 480;
 
 function signIn(): void {
@@ -124,7 +106,6 @@ function signOut(): void {
 
 <style scoped>
 .muc-dropdown {
-  background: var(--color-neutrals-blue-xlight);
   display: none;
   position: absolute;
   height: auto;
@@ -140,8 +121,10 @@ function signOut(): void {
 .light-button,
 .light-button:hover,
 .light-button:focus {
-  background-color: var(--color-neutrals-blue-xlight);
-  color: var(--color-brand-main-blue);
+  background-color: var(--mde-color-palette-neutral-100);
+  color: var(--mde-color-blue);
   border-color: transparent;
+  padding: 0.875rem;
+  margin: 0.875rem;
 }
 </style>
