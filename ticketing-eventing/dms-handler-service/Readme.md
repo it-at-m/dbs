@@ -1,12 +1,12 @@
-# Lokal testen
+# Local testing
 
-- In C:\code\MPdZ\dbs\ticketing-eventing\stack hochfahren per `podman compose up`
-- eventing-service hochfahren
-- dms-handler-service hochfahren
-- Swagger öffnen: http://localhost:8080/swagger-ui/index.html#/rest-adapter/event
-- Einloggen: zammad / password
+- Run stack C:\code\MPdZ\dbs\ticketing-eventing\stack using `podman compose up`
+- Run eventing-service
+- Run dms-handler-service 
+- Open swagger: http://localhost:8080/swagger-ui/index.html#/rest-adapter/event
+- Login with: zammad / password
 
-Ausführen
+Execute
 
 ```
 POST /api/event
@@ -19,6 +19,7 @@ X-Zammad-Delivery: myID
   "status": "new",
   "status_id": "1",
   "anliegenart": "Einkommensorientierte Zusatzförderung",
-  "lhmextid": ""
+  "lhmextid": """,
+  "eakte_coo_target": "coo.1234"
 }
 ```
