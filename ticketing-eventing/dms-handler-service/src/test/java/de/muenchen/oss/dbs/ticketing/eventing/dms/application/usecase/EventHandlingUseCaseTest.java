@@ -17,7 +17,7 @@ import de.muenchen.oss.dbs.ticketing.eai.client.model.UpdateTicketDTOV2;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.User;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.HtmlGenerationOutPort;
-import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsProperties;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsHandlerProperties;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectInfo;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectRequest;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsRequestContext;
@@ -72,7 +72,7 @@ class EventHandlingUseCaseTest {
             COMMUNICATION_FILEEXTENSION);
 
     @Mock
-    private DmsProperties dmsProperties;
+    private DmsHandlerProperties dmsHandlerProperties;
 
     @Mock
     private DmsOutPort dmsOutPort;
@@ -89,7 +89,7 @@ class EventHandlingUseCaseTest {
     @Test
     void ignoresEvent_whenActionIsNotRelevant() {
         // When
-        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
 
         final Event event = new Event(NOT_RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_EMPTY_CONTENT_OBJECTS);
 
@@ -102,7 +102,7 @@ class EventHandlingUseCaseTest {
     @Test
     void ignoresEvent_whenTicketHasNoEakteCoo() {
         // When
-        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
 
         final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, null);
 
@@ -118,7 +118,7 @@ class EventHandlingUseCaseTest {
         final TicketInternal ticket = createTicket(INCOMING_COO_EMPTY_CONTENT_OBJECTS, null, null, null);
 
         // When
-        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
 
         final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_EMPTY_CONTENT_OBJECTS);
@@ -136,7 +136,7 @@ class EventHandlingUseCaseTest {
         final TicketInternal ticket = createTicket(INCOMING_COO_EMPTY_CONTENT_OBJECTS, JOBPOSITION, null, null);
 
         // When
-        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
 
         final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_EMPTY_CONTENT_OBJECTS);
@@ -158,7 +158,7 @@ class EventHandlingUseCaseTest {
         final TicketInternal ticket = createTicket(INCOMING_COO_WITH_CONTENT_OBJECTS, JOBPOSITION, null, List.of(article1, article2));
 
         // When
-        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
 
@@ -166,10 +166,14 @@ class EventHandlingUseCaseTest {
         eventHandlingUseCase.handleEvent(event);
 
         // Then
+        final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
+        updateTicketDTO.setId(TICKET_ID);
+        updateTicketDTO.setEakteCooTarget(null);
+
         verify(ticketingOutPort).getTicket(TICKET_ID);
+        verify(ticketingOutPort).updateTicket(updateTicketDTO, null);
         verify(dmsOutPort).getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS);
         verify(ticketingOutPort, never()).getAttachmentContent(any(), any(), any());
-        verify(ticketingOutPort, never()).updateTicket(any(), any());
         verify(dmsOutPort, never()).updateContentObject(any(), any());
         verify(dmsOutPort, never()).addContentObjectsToIncoming(any(), any());
         verifyNoInteractions(htmlGenerationOutPort);
@@ -249,7 +253,7 @@ class EventHandlingUseCaseTest {
         final User owner = new User();
         owner.setId(OWNER_ID);
 
-        when(dmsProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(ticketingOutPort.getTicketHistory(TICKET_ID)).thenReturn(HISTORY);
         when(ticketingOutPort.getUserInfo(CUSTOMER_ID)).thenReturn(customer);

@@ -1,5 +1,5 @@
 server:
-  port: 39147
+  port: 8085
 spring:
   cloud:
     stream:
@@ -13,6 +13,11 @@ spring:
         event-in-0:
           group: dbs-dms-handler
           destination: dbs-ticketing-event
+  mail:
+    host: localhost
+    port: 1025
+    username: dbs-eventing@muenchen.de
+    password: secret
 
 dbs:
   eai:
@@ -26,6 +31,8 @@ dbs:
         - new_article_customer
         - new_article_agent_internal
         - coo_target_changed
+      cooChangeErrorMailSubject: "COO Betreff"
+      cooChangeErrorMailBody: "COO Body"
 
 logging:
   include-application-group: false # disabled because application group is only relevant when deployed

@@ -1,7 +1,6 @@
-package de.muenchen.oss.dbs.ticketing.eventing.dms.config;
+package de.muenchen.oss.dbs.ticketing.eventing.dms.adapter.out.mail;
 
-import jakarta.validation.constraints.NotNull;
-import java.util.List;
+import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;
 import lombok.Setter;
 import org.springframework.boot.context.properties.ConfigurationProperties;
@@ -9,11 +8,11 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.validation.annotation.Validated;
 
 @Configuration
-@ConfigurationProperties("dbs.eventing.dms")
+@ConfigurationProperties("dbs.eventing.mail.smtp")
 @Validated
 @Getter
 @Setter
-public class DmsProperties {
-    @NotNull
-    private List<String> relevantActions;
+public class MailProperties {
+    @NotBlank
+    private String fromAddress;
 }

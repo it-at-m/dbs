@@ -34,6 +34,12 @@ spring:
     codecs:
       max-in-memory-size: 5MB
 
+dbs:
+  eventing:
+    mail:
+      smtp:
+        from-address: ${spring.mail.username}
+
 server:
   shutdown: "graceful"
   port: 8080

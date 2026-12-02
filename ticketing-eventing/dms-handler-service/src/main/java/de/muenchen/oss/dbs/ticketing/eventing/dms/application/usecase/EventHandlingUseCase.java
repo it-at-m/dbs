@@ -8,10 +8,12 @@ import de.muenchen.oss.dbs.ticketing.eai.client.model.UpdateTicketDTOV2;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.User;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.HtmlGenerationOutPort;
-import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsProperties;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.SendMailOutPort;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsHandlerProperties;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectInfo;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectRequest;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsTarget;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.MailMessage;
 import de.muenchen.oss.dbs.ticketing.eventing.handlercore.application.port.in.EventHandlerInPort;
 import de.muenchen.oss.dbs.ticketing.eventing.handlercore.application.port.out.TicketingOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.handlercore.domain.model.Event;
@@ -38,9 +40,10 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     public static final String COMMUNICATION_FILENAME = "ticketverlauf";
     public static final String COMMUNICATION_FILEEXTENSION = "html";
 
-    private final DmsProperties dmsProperties;
+    private final DmsHandlerProperties dmsHandlerProperties;
     private final DmsOutPort dmsOutPort;
     private final HtmlGenerationOutPort htmlGenerationOutPort;
+    private final SendMailOutPort sendMailOutPort;
     private final TicketingOutPort ticketingOutPort;
 
     @Override
@@ -82,6 +85,15 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                     && !dmsContentObjectInfos.isEmpty()
                     && getContentObject(dmsContentObjectInfos, HISTORY_FILENAME, HISTORY_FILEEXTENSION) != null) {
                 log.debug("Incoming is already in use");
+
+                final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
+                updateTicketDTO.setId(ticket.getId());
+                updateTicketDTO.setEakteCooTarget(null);
+
+                ticketingOutPort.updateTicket(updateTicketDTO, null);
+
+                sendMail(ticket);
+
                 return;
             }
 
@@ -108,7 +120,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
     private boolean isRelevantEvent(final Event event) {
         log.debug("checking event: {}", event);
-        if (dmsProperties.getRelevantActions().contains(event.action()) && event.eakteCooTarget() != null && !event.eakteCooTarget().isEmpty()) {
+        if (dmsHandlerProperties.getRelevantActions().contains(event.action()) && event.eakteCooTarget() != null && !event.eakteCooTarget().isEmpty()) {
             //if state-changed then only true if state is now closed
             return !ACTION_STATE_CHANGED.equals(event.action()) || STATE_CLOSED.equals(event.status());
         } else {
@@ -220,5 +232,15 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             }
         });
         return dmsContentObjectRequests;
+    }
+
+    private void sendMail(final TicketInternal ticket) {
+        final User recipientInfos = ticketingOutPort.getUserInfo(String.valueOf(ticket.getUpdatedById()));
+        if (recipientInfos != null) {
+            final String recipient = recipientInfos.getEmail();
+            final String subject = dmsHandlerProperties.getCooChangeErrorMailSubject();
+            final String body = dmsHandlerProperties.getCooChangeErrorMailBody();
+            sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
+        }
     }
 }
