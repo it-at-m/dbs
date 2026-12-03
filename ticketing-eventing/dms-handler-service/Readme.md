@@ -19,7 +19,7 @@ X-Zammad-Delivery: myID
   "status": "new",
   "status_id": "1",
   "anliegenart": "Einkommensorientierte Zusatzförderung",
-  "lhmextid": """,
+  "lhmextid": "",
   "eakte_coo_target": "coo.1234"
 }
 ```

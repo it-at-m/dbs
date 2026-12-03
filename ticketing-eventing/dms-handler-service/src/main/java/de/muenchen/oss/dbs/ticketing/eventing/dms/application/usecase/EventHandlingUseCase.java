@@ -2,6 +2,7 @@ package de.muenchen.oss.dbs.ticketing.eventing.dms.application.usecase;
 
 import de.muenchen.oss.dbs.ticketing.eai.client.model.ArticleAttachment;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.ArticleInternal;
+import de.muenchen.oss.dbs.ticketing.eai.client.model.CreateArticleDTOV2;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.TicketHistory;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.TicketInternal;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.UpdateTicketDTOV2;
@@ -32,13 +33,10 @@ import org.springframework.stereotype.Component;
 @Slf4j
 public class EventHandlingUseCase implements EventHandlerInPort {
 
-    private static final String ACTION_STATE_CHANGED = "state_changed";
     private static final String STATE_CLOSED = "closed";
 
-    private static final String HISTORY_FILENAME = "änderungshistorie";
     private static final String HISTORY_FILEEXTENSION = "html";
-    public static final String COMMUNICATION_FILENAME = "ticketverlauf";
-    public static final String COMMUNICATION_FILEEXTENSION = "html";
+    private static final String COMMUNICATION_FILEEXTENSION = "html";
 
     private final DmsHandlerProperties dmsHandlerProperties;
     private final DmsOutPort dmsOutPort;
@@ -83,7 +81,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
             if (!isPresent(ticket.getEakteWiederaufsetzpunkt())
                     && !dmsContentObjectInfos.isEmpty()
-                    && getContentObject(dmsContentObjectInfos, HISTORY_FILENAME, HISTORY_FILEEXTENSION) != null) {
+                    && getContentObject(dmsContentObjectInfos, dmsHandlerProperties.getHistoryFilename(), HISTORY_FILEEXTENSION) != null) {
                 log.debug("Incoming is already in use");
 
                 final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
@@ -112,6 +110,12 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
             ticketingOutPort.updateTicket(updateTicketDTO, null);
 
+            if (dmsHandlerProperties.getActionCooTargetChanged().equals(event.action())) {
+                final CreateArticleDTOV2 createArticleDTOV2 = createArticleDTO(ticket);
+                ticketingOutPort.createNewArticle(ticket.getId(), createArticleDTOV2,
+                        null, null, null, null);
+            }
+
             log.info("Event handled successfully");
         } catch (final Exception e) {
             log.error("Exception during event handling: {}", e.getMessage());
@@ -122,7 +126,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         log.debug("checking event: {}", event);
         if (dmsHandlerProperties.getRelevantActions().contains(event.action()) && event.eakteCooTarget() != null && !event.eakteCooTarget().isEmpty()) {
             //if state-changed then only true if state is now closed
-            return !ACTION_STATE_CHANGED.equals(event.action()) || STATE_CLOSED.equals(event.status());
+            return !dmsHandlerProperties.getActionStateChanged().equals(event.action()) || STATE_CLOSED.equals(event.status());
         } else {
             return false;
         }
@@ -155,7 +159,8 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             addToIncomingContentObject.add(historyContentObject);
             addToIncomingContentObject.add(communicationContentObject);
         } else {
-            final DmsContentObjectInfo dmsHistoryContentObject = getContentObject(dmsContentObjectInfos, HISTORY_FILENAME, HISTORY_FILEEXTENSION);
+            final DmsContentObjectInfo dmsHistoryContentObject = getContentObject(dmsContentObjectInfos, dmsHandlerProperties.getHistoryFilename(),
+                    HISTORY_FILEEXTENSION);
 
             if (dmsHistoryContentObject == null) {
                 addToIncomingContentObject.add(historyContentObject);
@@ -163,7 +168,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                 dmsOutPort.updateContentObject(new DmsTarget(dmsHistoryContentObject.getCoo(), dmsTarget), historyContentObject);
             }
 
-            final DmsContentObjectInfo dmsCommunicationContentObject = getContentObject(dmsContentObjectInfos, COMMUNICATION_FILENAME,
+            final DmsContentObjectInfo dmsCommunicationContentObject = getContentObject(dmsContentObjectInfos, dmsHandlerProperties.getCommunicationFilename(),
                     COMMUNICATION_FILEEXTENSION);
 
             if (dmsCommunicationContentObject == null) {
@@ -188,7 +193,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     private DmsContentObjectRequest generateHistoryContentObject(final TicketHistory history) {
         final String html = htmlGenerationOutPort.generateHistoryHtml(history);
         final byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
-        return new DmsContentObjectRequest(HISTORY_FILENAME + "." + HISTORY_FILEEXTENSION, new ByteArrayInputStream(bytes));
+        return new DmsContentObjectRequest(dmsHandlerProperties.getHistoryFilename() + "." + HISTORY_FILEEXTENSION, new ByteArrayInputStream(bytes));
     }
 
     private DmsContentObjectRequest generateCommunicationContentObject(final TicketInternal ticket, final List<ArticleInternal> articles) {
@@ -197,7 +202,8 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
         final String html = htmlGenerationOutPort.generateCommunicationHtml(ticket, articles, customer, owner);
         final byte[] bytes = html.getBytes(StandardCharsets.UTF_8);
-        return new DmsContentObjectRequest(COMMUNICATION_FILENAME + "." + COMMUNICATION_FILEEXTENSION, new ByteArrayInputStream(bytes));
+        return new DmsContentObjectRequest(dmsHandlerProperties.getCommunicationFilename() + "." + COMMUNICATION_FILEEXTENSION,
+                new ByteArrayInputStream(bytes));
     }
 
     private List<DmsContentObjectRequest> generateAttachmentsContentObjects(final TicketInternal ticket, final List<ArticleInternal> articles) {
@@ -214,7 +220,8 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                         .skip(lastSavedArticleIndex + 1)
                         .toList();
             } else {
-                articlesToSave = List.of();
+                throw new IllegalStateException("The ticket with id %s does not contain any article whose ID matches to the EakteWiederaufsetzpunkt %s"
+                        .formatted(ticket.getId(), ticket.getEakteWiederaufsetzpunkt()));
             }
         } else {
             articlesToSave = articles;
@@ -242,5 +249,15 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             final String body = dmsHandlerProperties.getCooChangeErrorMailBody();
             sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
         }
+    }
+
+    private CreateArticleDTOV2 createArticleDTO(final TicketInternal ticket) {
+        final CreateArticleDTOV2 createArticleDTO = new CreateArticleDTOV2();
+        createArticleDTO.setContentType("text/html");
+        createArticleDTO.setSubject(dmsHandlerProperties.getCooChangedArticleSubject());
+        createArticleDTO.setInternal(true);
+        createArticleDTO.setBody(dmsHandlerProperties.getCooChangedArticleBody().formatted(dmsHandlerProperties.getEakteWebBaseUrl()
+                + dmsHandlerProperties.getEakteWebIncomeUrlPath() + ticket.getEakteCooTarget()));
+        return createArticleDTO;
     }
 }

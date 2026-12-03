@@ -31,8 +31,20 @@ dbs:
         - new_article_customer
         - new_article_agent_internal
         - coo_target_changed
-      cooChangeErrorMailSubject: "COO Betreff"
-      cooChangeErrorMailBody: "COO Body"
+      actionCooTargetChanged: "coo_target_changed"
+      actionStateChanged: "state_changed"
+      historyFilename: "änderungshistorie"
+      communicationFilename: "ticketverlauf"
+      cooChangedArticleSubject: "Verknüpfung zur eAkte"
+      cooChangedArticleBody:  "
+            <h1>🔗 Verknüpfung zur E-Akte </h1>
+
+            Der zugehörige Eingang in der eAKte liegt unter:
+            <br><br>
+            %s
+            "
+      cooChangeErrorMailSubject: "COO wird bereits verwendet"
+      cooChangeErrorMailBody: "Guten Tag, <br><br> die von Ihnen angegebene COO wird bereits verwendet. Bitte setzen Sie eine andere COO. <br><br> Viel Grüße"
 
 logging:
   include-application-group: false # disabled because application group is only relevant when deployed

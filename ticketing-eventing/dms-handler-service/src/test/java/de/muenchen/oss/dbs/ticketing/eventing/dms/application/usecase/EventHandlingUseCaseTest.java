@@ -52,6 +52,7 @@ class EventHandlingUseCaseTest {
 
     private static final List<String> RELEVANT_ACTIONS = List.of("ARTICLE_ACTION", "STATUS_ACTION", "RELEVANT_ACTION");
     private static final String RELEVANT_ACTION = "RELEVANT_ACTION";
+    private static final String STATUS_ACTION = "STATUS_ACTION";
     private static final String NOT_RELEVANT_ACTION = "NOT_RELEVANT_ACTION";
     private static final String TICKET_ID = "ticketId";
     private static final TicketHistory HISTORY = new TicketHistory();
@@ -126,6 +127,7 @@ class EventHandlingUseCaseTest {
 
         // When
         when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getActionStateChanged()).thenReturn(STATUS_ACTION);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
 
         final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_EMPTY_CONTENT_OBJECTS);
@@ -144,6 +146,7 @@ class EventHandlingUseCaseTest {
 
         // When
         when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getActionStateChanged()).thenReturn(STATUS_ACTION);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
 
         final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_EMPTY_CONTENT_OBJECTS);
@@ -168,6 +171,8 @@ class EventHandlingUseCaseTest {
 
         // When
         when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getActionStateChanged()).thenReturn(STATUS_ACTION);
+        when(dmsHandlerProperties.getHistoryFilename()).thenReturn(HISTORY_FILENAME);
         when(dmsHandlerProperties.getCooChangeErrorMailSubject()).thenReturn(mailSubject);
         when(dmsHandlerProperties.getCooChangeErrorMailBody()).thenReturn(mailBody);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
@@ -279,6 +284,9 @@ class EventHandlingUseCaseTest {
         owner.setId(OWNER_ID);
 
         when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getActionStateChanged()).thenReturn(STATUS_ACTION);
+        when(dmsHandlerProperties.getHistoryFilename()).thenReturn(HISTORY_FILENAME);
+        when(dmsHandlerProperties.getCommunicationFilename()).thenReturn(COMMUNICATION_FILENAME);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(ticketingOutPort.getTicketHistory(TICKET_ID)).thenReturn(HISTORY);
         when(ticketingOutPort.getUserInfo(CUSTOMER_ID)).thenReturn(customer);

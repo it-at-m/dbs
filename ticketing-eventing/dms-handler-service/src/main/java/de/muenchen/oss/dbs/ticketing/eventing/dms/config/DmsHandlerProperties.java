@@ -17,7 +17,23 @@ public class DmsHandlerProperties {
     @NotNull
     private List<String> relevantActions;
     @NotNull
+    private String actionCooTargetChanged;
+    @NotNull
+    private String actionStateChanged;
+    @NotNull
+    private String historyFilename;
+    @NotNull
+    private String communicationFilename;
+    @NotNull
+    private String cooChangedArticleSubject;
+    @NotNull
+    private String cooChangedArticleBody;
+    @NotNull
     private String cooChangeErrorMailSubject;
     @NotNull
     private String cooChangeErrorMailBody;
+    @NotNull
+    private String eakteWebBaseUrl;
+    @NotNull
+    private String eakteWebIncomeUrlPath;
 }
