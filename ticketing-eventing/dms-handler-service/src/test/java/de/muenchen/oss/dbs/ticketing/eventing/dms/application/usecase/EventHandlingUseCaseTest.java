@@ -17,11 +17,13 @@ import de.muenchen.oss.dbs.ticketing.eai.client.model.UpdateTicketDTOV2;
 import de.muenchen.oss.dbs.ticketing.eai.client.model.User;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.HtmlGenerationOutPort;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.SendMailOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsHandlerProperties;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectInfo;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectRequest;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsRequestContext;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsTarget;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.MailMessage;
 import de.muenchen.oss.dbs.ticketing.eventing.handlercore.application.port.out.TicketingOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.handlercore.domain.model.Event;
 import java.io.ByteArrayInputStream;
@@ -34,6 +36,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+@SuppressWarnings("PMD.CouplingBetweenObjects")
 @ExtendWith(MockitoExtension.class)
 class EventHandlingUseCaseTest {
     private static final String USERNAME = "user";
@@ -56,6 +59,7 @@ class EventHandlingUseCaseTest {
     private static final String GENERATED_COMMUNICATION = "generated_communication";
     private static final String CUSTOMER_ID = "customer_id";
     private static final String OWNER_ID = "owner_id";
+    private static final Integer UPDATED_BY_ID = 1234;
     private static final String ARTICLE_1 = "article1";
     private static final String ARTICLE_2 = "article2";
 
@@ -83,6 +87,9 @@ class EventHandlingUseCaseTest {
     @Mock
     private TicketingOutPort ticketingOutPort;
 
+    @Mock
+    private SendMailOutPort sendMailOutPort;
+
     @InjectMocks
     private EventHandlingUseCase eventHandlingUseCase;
 
@@ -96,7 +103,7 @@ class EventHandlingUseCaseTest {
         eventHandlingUseCase.handleEvent(event);
 
         // Then
-        verifyNoInteractions(dmsOutPort, ticketingOutPort, htmlGenerationOutPort);
+        verifyNoInteractions(dmsOutPort, ticketingOutPort, htmlGenerationOutPort, sendMailOutPort);
     }
 
     @Test
@@ -109,7 +116,7 @@ class EventHandlingUseCaseTest {
         eventHandlingUseCase.handleEvent(event);
 
         // Then
-        verifyNoInteractions(dmsOutPort, htmlGenerationOutPort, ticketingOutPort);
+        verifyNoInteractions(dmsOutPort, htmlGenerationOutPort, ticketingOutPort, sendMailOutPort);
     }
 
     @Test
@@ -127,7 +134,7 @@ class EventHandlingUseCaseTest {
 
         // Then
         verify(ticketingOutPort).getTicket(TICKET_ID);
-        verifyNoInteractions(dmsOutPort, htmlGenerationOutPort);
+        verifyNoInteractions(dmsOutPort, htmlGenerationOutPort, sendMailOutPort);
     }
 
     @Test
@@ -145,7 +152,7 @@ class EventHandlingUseCaseTest {
 
         // Then
         verify(ticketingOutPort).getTicket(TICKET_ID);
-        verifyNoInteractions(dmsOutPort, htmlGenerationOutPort);
+        verifyNoInteractions(dmsOutPort, htmlGenerationOutPort, sendMailOutPort);
     }
 
     @Test
@@ -156,11 +163,21 @@ class EventHandlingUseCaseTest {
         final ArticleAttachment attachment2 = createAttachment("id2", "filename_2");
         final ArticleInternal article2 = createArticle(ARTICLE_2, List.of(attachment1, attachment2));
         final TicketInternal ticket = createTicket(INCOMING_COO_WITH_CONTENT_OBJECTS, JOBPOSITION, null, List.of(article1, article2));
+        final String mailSubject = "Mail subject";
+        final String mailBody = "Mail body";
 
         // When
         when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
+        when(dmsHandlerProperties.getCooChangeErrorMailSubject()).thenReturn(mailSubject);
+        when(dmsHandlerProperties.getCooChangeErrorMailBody()).thenReturn(mailBody);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
+
+        final String updatedByMail = "recipient@example.org";
+        final User updatedBy = new User();
+        updatedBy.setId(UPDATED_BY_ID.toString());
+        updatedBy.setEmail(updatedByMail);
+        when(ticketingOutPort.getUserInfo(UPDATED_BY_ID.toString())).thenReturn(updatedBy);
 
         final Event event = new Event(RELEVANT_ACTION, TICKET_ID, null, null, null, null, INCOMING_COO_WITH_CONTENT_OBJECTS);
         eventHandlingUseCase.handleEvent(event);
@@ -170,9 +187,12 @@ class EventHandlingUseCaseTest {
         updateTicketDTO.setId(TICKET_ID);
         updateTicketDTO.setEakteCooTarget(null);
 
+        final MailMessage mailMessage = new MailMessage(updatedByMail, mailSubject, mailBody);
+
         verify(ticketingOutPort).getTicket(TICKET_ID);
         verify(ticketingOutPort).updateTicket(updateTicketDTO, null);
         verify(dmsOutPort).getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS);
+        verify(sendMailOutPort).sendMail(mailMessage);
         verify(ticketingOutPort, never()).getAttachmentContent(any(), any(), any());
         verify(dmsOutPort, never()).updateContentObject(any(), any());
         verify(dmsOutPort, never()).addContentObjectsToIncoming(any(), any());
@@ -201,6 +221,7 @@ class EventHandlingUseCaseTest {
         verify(ticketingOutPort).updateTicket(createUpdateTicketDTO(), null);
         verify(dmsOutPort).addContentObjectsToIncoming(eq(INCOMING_TARGET_EMPTY_CONTENT_OBJECTS), captor.capture());
         verify(ticketingOutPort, never()).getAttachmentContent(any(), any(), any());
+        verify(ticketingOutPort, never()).getUserInfo(UPDATED_BY_ID.toString());
         verify(dmsOutPort, never()).updateContentObject(any(), any());
 
         final List<DmsContentObjectRequest> actual = captor.getValue();
@@ -211,6 +232,7 @@ class EventHandlingUseCaseTest {
                         HISTORY_FILENAME + "." + HISTORY_FILEEXTENSION,
                         COMMUNICATION_FILENAME + "." + COMMUNICATION_FILEEXTENSION);
 
+        verifyNoInteractions(sendMailOutPort);
     }
 
     @Test
@@ -244,6 +266,9 @@ class EventHandlingUseCaseTest {
                 .containsExactly(
                         attachment1.getId() + "_" + attachment1.getFilename(),
                         attachment2.getId() + "_" + attachment2.getFilename());
+
+        verify(ticketingOutPort, never()).getUserInfo(UPDATED_BY_ID.toString());
+        verifyNoInteractions(sendMailOutPort);
     }
 
     private void mockingByGivenTicket(final TicketInternal ticket) {
@@ -274,6 +299,7 @@ class EventHandlingUseCaseTest {
         ticket.setArticles(articles);
         ticket.setOwnerId(OWNER_ID);
         ticket.setCustomerId(CUSTOMER_ID);
+        ticket.setUpdatedById(UPDATED_BY_ID);
         return ticket;
     }
 
