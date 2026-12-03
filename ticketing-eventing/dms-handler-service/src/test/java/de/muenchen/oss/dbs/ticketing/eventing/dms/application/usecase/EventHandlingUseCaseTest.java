@@ -178,7 +178,7 @@ class EventHandlingUseCaseTest {
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
 
-        final String updatedByMail = "recipient@example.org";
+        final String updatedByMail = "recipient@muenchen.de";
         final User updatedBy = new User();
         updatedBy.setId(UPDATED_BY_ID.toString());
         updatedBy.setEmail(updatedByMail);

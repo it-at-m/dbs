@@ -34,6 +34,7 @@ import org.springframework.stereotype.Component;
 public class EventHandlingUseCase implements EventHandlerInPort {
 
     private static final String STATE_CLOSED = "closed";
+    private static final String ALLOWED_MAIL_ADDRESS = "@muenchen.de";
 
     private static final String HISTORY_FILEEXTENSION = "html";
     private static final String COMMUNICATION_FILEEXTENSION = "html";
@@ -244,10 +245,19 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     private void sendMail(final TicketInternal ticket) {
         final User recipientInfos = ticketingOutPort.getUserInfo(String.valueOf(ticket.getUpdatedById()));
         if (recipientInfos != null) {
-            final String recipient = recipientInfos.getEmail();
-            final String subject = dmsHandlerProperties.getCooChangeErrorMailSubject();
-            final String body = dmsHandlerProperties.getCooChangeErrorMailBody();
-            sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
+            final String mail = recipientInfos.getEmail();
+            if (mail != null && mail.endsWith(ALLOWED_MAIL_ADDRESS)) {
+                final String recipient = recipientInfos.getEmail();
+                final String subject = dmsHandlerProperties.getCooChangeErrorMailSubject();
+                final String body = dmsHandlerProperties.getCooChangeErrorMailBody();
+                sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
+            } else {
+                throw new IllegalArgumentException("The user with id %s is external"
+                        .formatted(ticket.getUpdatedById()));
+            }
+        } else {
+            throw new IllegalArgumentException("The user with id %s could not be found"
+                    .formatted(ticket.getUpdatedById()));
         }
     }
 
