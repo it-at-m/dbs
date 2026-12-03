@@ -64,8 +64,8 @@ const buttonIcon = computed(() =>
 .light-button,
 .light-button:hover,
 .light-button:focus {
-  background-color: var(--mde-color-beau-blue-xlight);
-  color: var(--mde-color-blue);
+  background-color: var(--mde-color-palette-blue-600);
+  color: white;
   border-color: transparent;
 }
 </style>
