@@ -227,7 +227,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             if (attachments != null) {
                 attachments.forEach(attachment -> {
                     final InputStream content = ticketingOutPort.getAttachmentContent(article.getTicketId(), article.getId(), attachment.getId());
-                    dmsContentObjectRequests.add(new DmsContentObjectRequest(attachment.getId() + "_" + attachment.getFilename(), content));
+                    dmsContentObjectRequests.add(new DmsContentObjectRequest(article.getId() + "_" + attachment.getFilename(), content));
                 });
             }
         });

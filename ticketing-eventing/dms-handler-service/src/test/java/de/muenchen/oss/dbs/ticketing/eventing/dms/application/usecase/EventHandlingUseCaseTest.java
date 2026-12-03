@@ -264,8 +264,8 @@ class EventHandlingUseCaseTest {
         assertThat(captor.getValue())
                 .extracting(DmsContentObjectRequest::name)
                 .containsExactly(
-                        attachment1.getId() + "_" + attachment1.getFilename(),
-                        attachment2.getId() + "_" + attachment2.getFilename());
+                        article2.getId() + "_" + attachment1.getFilename(),
+                        article2.getId() + "_" + attachment2.getFilename());
 
         verify(ticketingOutPort, never()).getUserInfo(UPDATED_BY_ID.toString());
         verifyNoInteractions(sendMailOutPort);
