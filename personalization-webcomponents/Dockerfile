@@ -1,5 +1,5 @@
 # For documentation see https://github.com/sclorg/nginx-container
-FROM registry.access.redhat.com/ubi10/nginx-126:10.2-1794217665@sha256:903aca1f9fa61c438f3629b35e5e66bbeac25e370608c9875cf996123dfb62e1
+FROM registry.access.redhat.com/ubi10/nginx-126:10.3-1796246179@sha256:f73a7138b174aebb22f4c36a3a2b26879978e6830c7776aa5de5f0579863bccd
 
 # Copy built web components and SBOM result
 COPY dist .
