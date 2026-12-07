@@ -39,7 +39,7 @@ dbs:
       cooChangedArticleBody:  "
             <h1>🔗 Verknüpfung zur E-Akte </h1>
 
-            Der zugehörige Eingang in der eAKte liegt unter:
+            Der zugehörige Eingang in der eAkte liegt unter:
             <br><br>
             %s
             "
