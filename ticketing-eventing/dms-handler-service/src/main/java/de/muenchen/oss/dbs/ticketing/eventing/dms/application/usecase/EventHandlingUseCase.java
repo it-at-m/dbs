@@ -85,11 +85,15 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                 dmsContentObjectInfos = dmsOutPort.getIncomingContentObjects(dmsTarget);
             } catch (DmsException e) {
                 if (dmsHandlerProperties.getActionCooTargetChanged().equals(event.action())) {
-                    sendMail(ticket, dmsHandlerProperties.getCooNotOfIncomingMailSubject(),
+                    //coo not of incoming
+                    sendMailToLastUpdater(ticket, dmsHandlerProperties.getCooNotOfIncomingMailSubject(),
                             dmsHandlerProperties.getCooNotOfIncomingMailBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget(), e.getDmsError()));
                 } else {
-                    throw e;
+                    //other communication error to eAkte
+                    sendMail(dmsHandlerProperties.getSendErrorsToMail(), dmsHandlerProperties.getEAkteCommunicationErrorSubject(),
+                            dmsHandlerProperties.getEAkteCommuniationSubjectBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget(), e.getDmsError()));
                 }
+                throw e;
             }
 
             if (!isPresent(ticket.getEakteWiederaufsetzpunkt())
@@ -103,7 +107,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
                 ticketingOutPort.updateTicket(updateTicketDTO, null);
 
-                sendMail(ticket, dmsHandlerProperties.getCooAlreadyInUseMailSubject(),
+                sendMailToLastUpdater(ticket, dmsHandlerProperties.getCooAlreadyInUseMailSubject(),
                         dmsHandlerProperties.getCooAlreadyInUseMailBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget()));
 
                 return;
@@ -115,7 +119,14 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             attachmentsContentObjects.addAll(generateAttachmentsContentObjects(ticket, articles));
 
             if (!attachmentsContentObjects.isEmpty()) {
-                dmsOutPort.addContentObjectsToIncoming(dmsTarget, attachmentsContentObjects);
+                try {
+                    dmsOutPort.addContentObjectsToIncoming(dmsTarget, attachmentsContentObjects);
+                } catch (DmsException e) {
+                    //communication error to eAkte
+                    sendMail(dmsHandlerProperties.getSendErrorsToMail(), dmsHandlerProperties.getEAkteCommunicationErrorSubject(),
+                            dmsHandlerProperties.getEAkteCommuniationSubjectBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget(), e.getDmsError()));
+                    throw e;
+                }
             }
 
             final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
@@ -255,14 +266,15 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         return dmsContentObjectRequests;
     }
 
-    private void sendMail(final TicketInternal ticket, final String subject, final String body) {
+    private void sendMailToLastUpdater(final TicketInternal ticket, final String subject, final String body) {
         final User recipientInfos = ticketingOutPort.getUserInfo(String.valueOf(ticket.getUpdatedById()));
         if (recipientInfos != null) {
             final String mail = recipientInfos.getEmail();
             if (mail != null) {
                 if (mail.endsWith(ALLOWED_MAIL_ADDRESS)) {
                     final String recipient = recipientInfos.getEmail();
-                    sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
+                    final String environment = dmsHandlerProperties.getEnvironment();
+                    sendMailOutPort.sendMail(new MailMessage(recipient, environment + " - " + subject, body));
                 } else {
                     throw new IllegalArgumentException("The user with id %s is external"
                             .formatted(ticket.getUpdatedById()));
@@ -276,6 +288,13 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                     .formatted(ticket.getUpdatedById()));
         }
     }
+
+    private void sendMail(final String recipient, final String subject, final String body) {
+        final String environment = dmsHandlerProperties.getEnvironment();
+        sendMailOutPort.sendMail(new MailMessage(recipient, environment + " - " + subject, body));
+    }
+
+
 
     private CreateArticleDTOV2 createArticleDTO(final TicketInternal ticket) {
         final CreateArticleDTOV2 createArticleDTO = new CreateArticleDTOV2();

@@ -25,29 +25,8 @@ dbs:
       eai-base-url: http://localhost:8082/
   eventing:
     dms:
-      relevantActions:
-        - state_changed
-        - new_article_agent_public
-        - new_article_customer
-        - new_article_agent_internal
-        - coo_target_changed
-      dmsApplication: "DBS_TICKETING"
-      actionCooTargetChanged: "coo_target_changed"
-      actionStateChanged: "state_changed"
-      historyFilename: "änderungshistorie"
-      communicationFilename: "ticketverlauf"
-      cooChangedArticleSubject: "Verknüpfung zur eAkte"
-      cooChangedArticleBody:  "
-            <h1>🔗 Verknüpfung zur E-Akte </h1>
+      environment: "LOKAL"
 
-            Der zugehörige Eingang in der eAkte liegt unter:
-            <br><br>
-            %s
-            "
-      cooAlreadyInUseMailSubject: "Die angegebene COO wird bereits verwendet"
-      cooAlreadyInUseMailBody: "Guten Tag, <br><br> die von Ihnen im Ticket %s angegebene COO %s wird bereits verwendet. Bitte setzen Sie eine andere COO. <br><br> Viel Grüße"
-      cooNotOfIncomingMailSubject: "Die angegebene COO gehört zu keinem Eingangsdokument"
-      cooNotOfIncomingMailBody: "Guten Tag, <br><br> die von Ihnen im Ticket %s angegebene COO %s gehört zu keinem Eingangsdokument. <br><br> Fehlermeldung: %s <br><br> Bitte setzen Sie eine andere COO. <br><br> Viele Grüße"
 
 logging:
   include-application-group: false # disabled because application group is only relevant when deployed

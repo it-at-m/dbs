@@ -39,5 +39,13 @@ public class DmsHandlerProperties {
     @NotNull
     private String cooNotOfIncomingMailBody;
     @NotNull
+    private String eAkteCommunicationErrorSubject;
+    @NotNull
+    private String eAkteCommuniationSubjectBody;
+    @NotNull
+    private String sendErrorsToMail;
+    @NotNull
+    private String environment;
+    @NotNull
     private String eakteWebUrlPath;
 }
