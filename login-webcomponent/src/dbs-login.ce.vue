@@ -88,6 +88,7 @@ const stylesLoaded = ref(false);
 :host {
   font-family: var(--mde-typography-font-family-base);
   background: transparent;
+  color: var(--mde-color-body);
 }
 
 /**

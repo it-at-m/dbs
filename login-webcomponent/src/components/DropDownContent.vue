@@ -159,12 +159,12 @@ const emit = defineEmits(["click-sign-in", "click-sign-out"]);
 
 /* Border bottom style */
 .muc-dropdown-border-bottom {
-  border-bottom: 1px solid var(--mde-color-beau-blue) !important;
+  border-bottom: 1px solid var(--mde-color-palette-neutral-200) !important;
 }
 
 /* Border top style */
 .muc-dropdown-border-top {
-  border-top: 1px solid var(--mde-color-beau-blue) !important;
+  border-top: 1px solid var(--mde-color-palette-neutral-200) !important;
 }
 
 /* No color change on hover over links */

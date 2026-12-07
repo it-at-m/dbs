@@ -292,7 +292,7 @@ const toggleDropdown = (): void => {
 };
 
 const checksMobile = () => {
-  isMobile.value = window.matchMedia("(max-width: 1199px)").matches;
+  isMobile.value = window.matchMedia("(max-width: 991px)").matches;
   // always close dropdown on resize due to offcanvas-backdrop problems
   isDropdownOpen.value = false;
 };
