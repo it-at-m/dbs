@@ -11,6 +11,7 @@ import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPor
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.HtmlGenerationOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.SendMailOutPort;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsHandlerProperties;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.exception.DmsException;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectInfo;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectRequest;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsTarget;
@@ -46,7 +47,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     private final TicketingOutPort ticketingOutPort;
 
     @Override
-    @SuppressWarnings("PMD.CyclomaticComplexity")
+    @SuppressWarnings({ "PMD.CyclomaticComplexity", "PMD.ExceptionAsFlowControl" })
     public void handleEvent(final Event event) {
         // check if should handle event
         if (!isRelevantEvent(event)) {
@@ -78,7 +79,18 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                 return;
             }
 
-            final List<DmsContentObjectInfo> dmsContentObjectInfos = dmsOutPort.getIncomingContentObjects(dmsTarget);
+            List<DmsContentObjectInfo> dmsContentObjectInfos = List.of();
+
+            try {
+                dmsContentObjectInfos = dmsOutPort.getIncomingContentObjects(dmsTarget);
+            } catch (DmsException e) {
+                if (dmsHandlerProperties.getActionCooTargetChanged().equals(event.action())) {
+                    sendMail(ticket, dmsHandlerProperties.getCooNotOfIncomingMailSubject(),
+                            dmsHandlerProperties.getCooNotOfIncomingMailBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget(), e.getDmsError()));
+                } else {
+                    throw e;
+                }
+            }
 
             if (!isPresent(ticket.getEakteWiederaufsetzpunkt())
                     && !dmsContentObjectInfos.isEmpty()
@@ -87,11 +99,12 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
                 final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
                 updateTicketDTO.setId(ticket.getId());
-                updateTicketDTO.setEakteCooTarget(null);
+                updateTicketDTO.setEakteCooTarget("");
 
                 ticketingOutPort.updateTicket(updateTicketDTO, null);
 
-                sendMail(ticket);
+                sendMail(ticket, dmsHandlerProperties.getCooAlreadyInUseMailSubject(),
+                        dmsHandlerProperties.getCooAlreadyInUseMailBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget()));
 
                 return;
             }
@@ -242,17 +255,20 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         return dmsContentObjectRequests;
     }
 
-    private void sendMail(final TicketInternal ticket) {
+    private void sendMail(final TicketInternal ticket, final String subject, final String body) {
         final User recipientInfos = ticketingOutPort.getUserInfo(String.valueOf(ticket.getUpdatedById()));
         if (recipientInfos != null) {
             final String mail = recipientInfos.getEmail();
-            if (mail != null && mail.endsWith(ALLOWED_MAIL_ADDRESS)) {
-                final String recipient = recipientInfos.getEmail();
-                final String subject = dmsHandlerProperties.getCooChangeErrorMailSubject();
-                final String body = dmsHandlerProperties.getCooChangeErrorMailBody();
-                sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
+            if (mail != null) {
+                if (mail.endsWith(ALLOWED_MAIL_ADDRESS)) {
+                    final String recipient = recipientInfos.getEmail();
+                    sendMailOutPort.sendMail(new MailMessage(recipient, subject, body));
+                } else {
+                    throw new IllegalArgumentException("The user with id %s is external"
+                            .formatted(ticket.getUpdatedById()));
+                }
             } else {
-                throw new IllegalArgumentException("The user with id %s is external"
+                throw new IllegalArgumentException("No mail address is set for the user with id %s"
                         .formatted(ticket.getUpdatedById()));
             }
         } else {
@@ -266,8 +282,8 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         createArticleDTO.setContentType("text/html");
         createArticleDTO.setSubject(dmsHandlerProperties.getCooChangedArticleSubject());
         createArticleDTO.setInternal(true);
-        createArticleDTO.setBody(dmsHandlerProperties.getCooChangedArticleBody().formatted(dmsHandlerProperties.getEakteWebBaseUrl()
-                + dmsHandlerProperties.getEakteWebIncomeUrlPath() + ticket.getEakteCooTarget()));
+        createArticleDTO.setBody(dmsHandlerProperties.getCooChangedArticleBody().formatted(dmsHandlerProperties.getEakteWebIncomeUrl()
+                + ticket.getEakteCooTarget()));
         return createArticleDTO;
     }
 }

@@ -167,14 +167,15 @@ class EventHandlingUseCaseTest {
         final ArticleInternal article2 = createArticle(ARTICLE_2, List.of(attachment1, attachment2));
         final TicketInternal ticket = createTicket(INCOMING_COO_WITH_CONTENT_OBJECTS, JOBPOSITION, null, List.of(article1, article2));
         final String mailSubject = "Mail subject";
-        final String mailBody = "Mail body";
+        final String mailBody = "Mail body %s, %s";
+        final String mailBodyFormatted = "Mail body " + ticket.getNumber() + ", " + ticket.getEakteCooTarget();
 
         // When
         when(dmsHandlerProperties.getRelevantActions()).thenReturn(RELEVANT_ACTIONS);
         when(dmsHandlerProperties.getActionStateChanged()).thenReturn(STATUS_ACTION);
         when(dmsHandlerProperties.getHistoryFilename()).thenReturn(HISTORY_FILENAME);
-        when(dmsHandlerProperties.getCooChangeErrorMailSubject()).thenReturn(mailSubject);
-        when(dmsHandlerProperties.getCooChangeErrorMailBody()).thenReturn(mailBody);
+        when(dmsHandlerProperties.getCooAlreadyInUseMailSubject()).thenReturn(mailSubject);
+        when(dmsHandlerProperties.getCooAlreadyInUseMailBody()).thenReturn(mailBody);
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
 
@@ -190,9 +191,9 @@ class EventHandlingUseCaseTest {
         // Then
         final UpdateTicketDTOV2 updateTicketDTO = new UpdateTicketDTOV2();
         updateTicketDTO.setId(TICKET_ID);
-        updateTicketDTO.setEakteCooTarget(null);
+        updateTicketDTO.setEakteCooTarget("");
 
-        final MailMessage mailMessage = new MailMessage(updatedByMail, mailSubject, mailBody);
+        final MailMessage mailMessage = new MailMessage(updatedByMail, mailSubject, mailBodyFormatted);
 
         verify(ticketingOutPort).getTicket(TICKET_ID);
         verify(ticketingOutPort).updateTicket(updateTicketDTO, null);
@@ -299,6 +300,7 @@ class EventHandlingUseCaseTest {
             final List<ArticleInternal> articles) {
         final TicketInternal ticket = new TicketInternal();
         ticket.setId(TICKET_ID);
+        ticket.setNumber(TICKET_ID);
         ticket.setEakteUserlogin(USERNAME);
         ticket.setEakteJoboe(JOBOE);
         ticket.setEakteJobposition(eakteJobposition);

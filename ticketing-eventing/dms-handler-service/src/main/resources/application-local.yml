@@ -31,6 +31,7 @@ dbs:
         - new_article_customer
         - new_article_agent_internal
         - coo_target_changed
+      dmsApplication: "DBS_TICKETING"
       actionCooTargetChanged: "coo_target_changed"
       actionStateChanged: "state_changed"
       historyFilename: "änderungshistorie"
@@ -43,8 +44,10 @@ dbs:
             <br><br>
             %s
             "
-      cooChangeErrorMailSubject: "COO wird bereits verwendet"
-      cooChangeErrorMailBody: "Guten Tag, <br><br> die von Ihnen angegebene COO wird bereits verwendet. Bitte setzen Sie eine andere COO. <br><br> Viel Grüße"
+      cooAlreadyInUseMailSubject: "Die angegebene COO wird bereits verwendet"
+      cooAlreadyInUseMailBody: "Guten Tag, <br><br> die von Ihnen im Ticket %s angegebene COO %s wird bereits verwendet. Bitte setzen Sie eine andere COO. <br><br> Viel Grüße"
+      cooNotOfIncomingMailSubject: "Die angegebene COO gehört zu keinem Eingangsdokument"
+      cooNotOfIncomingMailBody: "Guten Tag, <br><br> die von Ihnen im Ticket %s angegebene COO %s gehört zu keinem Eingangsdokument. <br><br> Fehlermeldung: %s <br><br> Bitte setzen Sie eine andere COO. <br><br> Viel Grüße"
 
 logging:
   include-application-group: false # disabled because application group is only relevant when deployed

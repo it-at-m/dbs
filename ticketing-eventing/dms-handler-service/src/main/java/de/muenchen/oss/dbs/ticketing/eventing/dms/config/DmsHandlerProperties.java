@@ -17,6 +17,8 @@ public class DmsHandlerProperties {
     @NotNull
     private List<String> relevantActions;
     @NotNull
+    private String dmsApplication;
+    @NotNull
     private String actionCooTargetChanged;
     @NotNull
     private String actionStateChanged;
@@ -29,11 +31,13 @@ public class DmsHandlerProperties {
     @NotNull
     private String cooChangedArticleBody;
     @NotNull
-    private String cooChangeErrorMailSubject;
+    private String cooAlreadyInUseMailSubject;
     @NotNull
-    private String cooChangeErrorMailBody;
+    private String cooAlreadyInUseMailBody;
     @NotNull
-    private String eakteWebBaseUrl;
+    private String cooNotOfIncomingMailSubject;
     @NotNull
-    private String eakteWebIncomeUrlPath;
+    private String cooNotOfIncomingMailBody;
+    @NotNull
+    private String eakteWebIncomeUrl;
 }

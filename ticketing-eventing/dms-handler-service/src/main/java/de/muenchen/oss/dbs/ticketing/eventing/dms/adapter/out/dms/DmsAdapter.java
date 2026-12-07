@@ -1,6 +1,7 @@
 package de.muenchen.oss.dbs.ticketing.eventing.dms.adapter.out.dms;
 
 import de.muenchen.oss.dbs.ticketing.eventing.dms.application.port.out.DmsOutPort;
+import de.muenchen.oss.dbs.ticketing.eventing.dms.config.DmsHandlerProperties;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.exception.DmsException;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectInfo;
 import de.muenchen.oss.dbs.ticketing.eventing.dms.domain.model.DmsContentObjectRequest;
@@ -27,21 +28,19 @@ public class DmsAdapter implements DmsOutPort {
     private final DmsErrorHandler errorHandler;
     private final ContentObjectsApi contentObjectsApi;
     private final IncomingsApi incomingsApi;
-
-    //TODO Naming
-    private static final String DMS_APPLICATION = "TICKETING";
+    private final DmsHandlerProperties dmsHandlerProperties;
 
     @Override
     public List<DmsContentObjectInfo> getIncomingContentObjects(final DmsTarget dmsTarget) {
         final ReadIncomingAntwortDTO response = errorHandler.handleError(() -> incomingsApi.readIncoming(
                 dmsTarget.getUsername(),
                 dmsTarget.getCoo(),
-                DMS_APPLICATION,
+                dmsHandlerProperties.getDmsApplication(),
                 dmsTarget.getJoboe(),
                 dmsTarget.getJobposition()));
         if (response != null) {
             final List<MetadataReferenz> contentObjects = response.getGimetadatatype();
-            log.info("Found ContentObjects {} for {}", contentObjects, dmsTarget);
+            log.debug("Found ContentObjects {} for {}", contentObjects, dmsTarget);
             if (contentObjects == null) {
                 return List.of();
             }
@@ -62,7 +61,7 @@ public class DmsAdapter implements DmsOutPort {
                 dmsTarget.getUsername(),
                 dmsTarget.getCoo(),
                 request,
-                DMS_APPLICATION,
+                dmsHandlerProperties.getDmsApplication(),
                 dmsTarget.getJoboe(),
                 dmsTarget.getJobposition(),
                 attachments));
@@ -82,7 +81,7 @@ public class DmsAdapter implements DmsOutPort {
                 dmsTarget.getUsername(),
                 dmsTarget.getCoo(),
                 attachment,
-                DMS_APPLICATION,
+                dmsHandlerProperties.getDmsApplication(),
                 dmsTarget.getJoboe(),
                 dmsTarget.getJobposition(),
                 request));
