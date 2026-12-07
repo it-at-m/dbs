@@ -39,5 +39,5 @@ public class DmsHandlerProperties {
     @NotNull
     private String cooNotOfIncomingMailBody;
     @NotNull
-    private String eakteWebIncomeUrl;
+    private String eakteWebUrlPath;
 }

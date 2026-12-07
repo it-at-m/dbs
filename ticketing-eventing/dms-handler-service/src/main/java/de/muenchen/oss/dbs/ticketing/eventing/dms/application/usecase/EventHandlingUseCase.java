@@ -282,7 +282,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         createArticleDTO.setContentType("text/html");
         createArticleDTO.setSubject(dmsHandlerProperties.getCooChangedArticleSubject());
         createArticleDTO.setInternal(true);
-        createArticleDTO.setBody(dmsHandlerProperties.getCooChangedArticleBody().formatted(dmsHandlerProperties.getEakteWebIncomeUrl()
+        createArticleDTO.setBody(dmsHandlerProperties.getCooChangedArticleBody().formatted(dmsHandlerProperties.getEakteWebUrlPath()
                 + ticket.getEakteCooTarget()));
         return createArticleDTO;
     }
