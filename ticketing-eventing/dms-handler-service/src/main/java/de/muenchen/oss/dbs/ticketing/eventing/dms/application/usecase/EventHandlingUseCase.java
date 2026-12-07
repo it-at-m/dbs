@@ -47,7 +47,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
     private final TicketingOutPort ticketingOutPort;
 
     @Override
-    @SuppressWarnings({ "PMD.CyclomaticComplexity", "PMD.ExceptionAsFlowControl" })
+    @SuppressWarnings({ "PMD.CyclomaticComplexity", "PMD.ExceptionAsFlowControl", "PMD.CognitiveComplexity" })
     public void handleEvent(final Event event) {
         // check if should handle event
         if (!isRelevantEvent(event)) {
@@ -79,7 +79,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                 return;
             }
 
-            List<DmsContentObjectInfo> dmsContentObjectInfos = List.of();
+            final List<DmsContentObjectInfo> dmsContentObjectInfos;
 
             try {
                 dmsContentObjectInfos = dmsOutPort.getIncomingContentObjects(dmsTarget);
@@ -293,8 +293,6 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         final String environment = dmsHandlerProperties.getEnvironment();
         sendMailOutPort.sendMail(new MailMessage(recipient, environment + " - " + subject, body));
     }
-
-
 
     private CreateArticleDTOV2 createArticleDTO(final TicketInternal ticket) {
         final CreateArticleDTOV2 createArticleDTO = new CreateArticleDTOV2();

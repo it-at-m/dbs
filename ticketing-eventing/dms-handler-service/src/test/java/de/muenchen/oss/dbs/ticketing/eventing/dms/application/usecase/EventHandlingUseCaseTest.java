@@ -176,6 +176,7 @@ class EventHandlingUseCaseTest {
         when(dmsHandlerProperties.getHistoryFilename()).thenReturn(HISTORY_FILENAME);
         when(dmsHandlerProperties.getCooAlreadyInUseMailSubject()).thenReturn(mailSubject);
         when(dmsHandlerProperties.getCooAlreadyInUseMailBody()).thenReturn(mailBody);
+        when(dmsHandlerProperties.getEnvironment()).thenReturn("LOKAL");
         when(ticketingOutPort.getTicket(TICKET_ID)).thenReturn(ticket);
         when(dmsOutPort.getIncomingContentObjects(INCOMING_TARGET_WITH_CONTENT_OBJECTS)).thenReturn(List.of(HISTORY_FILE_INFO, COMMUNICATION_FILE_INFO));
 
@@ -193,7 +194,7 @@ class EventHandlingUseCaseTest {
         updateTicketDTO.setId(TICKET_ID);
         updateTicketDTO.setEakteCooTarget("");
 
-        final MailMessage mailMessage = new MailMessage(updatedByMail, mailSubject, mailBodyFormatted);
+        final MailMessage mailMessage = new MailMessage(updatedByMail, "LOKAL - " + mailSubject, mailBodyFormatted);
 
         verify(ticketingOutPort).getTicket(TICKET_ID);
         verify(ticketingOutPort).updateTicket(updateTicketDTO, null);

@@ -13,6 +13,7 @@ import org.springframework.validation.annotation.Validated;
 @Validated
 @Getter
 @Setter
+@SuppressWarnings("PMD.TooManyFields")
 public class DmsHandlerProperties {
     @NotNull
     private List<String> relevantActions;
