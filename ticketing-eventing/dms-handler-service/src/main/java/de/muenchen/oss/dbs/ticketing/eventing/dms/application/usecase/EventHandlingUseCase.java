@@ -274,7 +274,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
                 if (mail.endsWith(ALLOWED_MAIL_ADDRESS)) {
                     final String recipient = recipientInfos.getEmail();
                     final String environment = dmsHandlerProperties.getEnvironment();
-                    sendMailOutPort.sendMail(new MailMessage(recipient, environment + " - " + subject, body));
+                    sendMailOutPort.sendMail(new MailMessage(recipient, "[" + environment + "] " + subject, body));
                 } else {
                     throw new IllegalArgumentException("The user with id %s is external"
                             .formatted(ticket.getUpdatedById()));
@@ -291,7 +291,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
 
     private void sendMail(final String recipient, final String subject, final String body) {
         final String environment = dmsHandlerProperties.getEnvironment();
-        sendMailOutPort.sendMail(new MailMessage(recipient, environment + " - " + subject, body));
+        sendMailOutPort.sendMail(new MailMessage(recipient, "[" + environment + "] " + subject, body));
     }
 
     private CreateArticleDTOV2 createArticleDTO(final TicketInternal ticket) {

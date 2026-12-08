@@ -194,7 +194,7 @@ class EventHandlingUseCaseTest {
         updateTicketDTO.setId(TICKET_ID);
         updateTicketDTO.setEakteCooTarget("");
 
-        final MailMessage mailMessage = new MailMessage(updatedByMail, "LOKAL - " + mailSubject, mailBodyFormatted);
+        final MailMessage mailMessage = new MailMessage(updatedByMail, "[LOKAL] " + mailSubject, mailBodyFormatted);
 
         verify(ticketingOutPort).getTicket(TICKET_ID);
         verify(ticketingOutPort).updateTicket(updateTicketDTO, null);

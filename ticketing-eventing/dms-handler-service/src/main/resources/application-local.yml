@@ -26,6 +26,7 @@ dbs:
   eventing:
     dms:
       environment: "LOKAL"
+      sendErrorsToMail: "test@example.com"
 
 
 logging:

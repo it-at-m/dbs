@@ -65,7 +65,6 @@ dbs:
       cooNotOfIncomingMailBody: "Guten Tag, <br><br> die von Ihnen im Ticket %s angegebene %s gehört zu keinem Eingangsdokument. <br><br> Fehlermeldung: %s <br><br> Bitte setzen Sie eine andere COO. <br><br> Viele Grüße"
       eAkteCommunicationErrorSubject: "Fehler beim Aufruf der eAkte"
       eAkteCommuniationSubjectBody: "Guten Tag, <br><br> Beim Aufruf der eAkte bzgl. Ticket %s für die angegebene %s kam es zu einem Fehler. <br><br> Fehlermeldung: %s <br><br> Viele Grüße"
-      sendErrorsToMail: "zammad-support@muenchen.de"
 
 server:
   shutdown: "graceful"
