@@ -11,6 +11,7 @@ Monorepo Layout
   - eventing-service (service)
   - handler-core (library)
   - mail-handler-service (service)
+  - dms-handler-service (service)
 - ticketing-eai/api-client-internal: Java library generated from OpenAPI.
 - stack: docker-compose services for local dev (Postgres, Keycloak, pgAdmin, refarch-gateway).
 

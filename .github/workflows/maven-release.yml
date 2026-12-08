@@ -21,6 +21,7 @@ on:
           - ticketing-eventing/eventing-service
           - ticketing-eventing/handler-core
           - ticketing-eventing/mail-handler-service
+          - ticketing-eventing/dms-handler-service
 
 jobs:
   release-maven:
