@@ -1,0 +1,39 @@
+server:
+  port: 8085
+spring:
+  cloud:
+    stream:
+      kafka:
+        binder:
+          brokers: localhost:29092
+          configuration:
+            security:
+              protocol: PLAINTEXT
+      bindings:
+        event-in-0:
+          group: dbs-dms-handler
+          destination: dbs-ticketing-event
+  mail:
+    host: localhost
+    port: 1025
+    username: dbs-eventing@muenchen.de
+    password: secret
+
+dbs:
+  eai:
+    client:
+      eai-base-url: http://localhost:8082/
+  eventing:
+    dms:
+      environment: "LOKAL"
+      sendErrorsToMail: "test@example.com"
+
+
+logging:
+  include-application-group: false # disabled because application group is only relevant when deployed
+  structured:
+    format:
+      console: # set to empty to disable structured logging locally
+  level:
+    root: INFO
+    de.muenchen.oss.dbs.ticketing.eventing: debug
