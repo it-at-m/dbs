@@ -25,6 +25,14 @@ dbs:
       eai-base-url: http://localhost:8082/
   eventing:
     dms:
+      relevantActions:
+        - "state_changed"
+        - "article_created_public"
+        - "article_created_customer"
+        - "article_created_internal"
+        - "coo_target_changed"
+      actionCooTargetChanged: "coo_target_changed"
+      actionStateChanged: "state_changed"
       environment: "LOKAL"
       sendErrorsToMail: "test@example.com"
 
