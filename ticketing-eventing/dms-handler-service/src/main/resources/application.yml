@@ -40,15 +40,7 @@ dbs:
       smtp:
         from-address: ${spring.mail.username}
     dms:
-      relevantActions:
-        - state_changed
-        - new_article_agent_public
-        - new_article_customer
-        - new_article_agent_internal
-        - coo_target_changed
       dmsApplication: "DBS_TICKETING"
-      actionCooTargetChanged: "coo_target_changed"
-      actionStateChanged: "state_changed"
       historyFilename: "änderungshistorie"
       communicationFilename: "ticketverlauf"
       cooChangedArticleSubject: "Verknüpfung zur eAkte"

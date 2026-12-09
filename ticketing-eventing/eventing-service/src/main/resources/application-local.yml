@@ -36,16 +36,22 @@ logging:
 dbs:
   eventing:
     trigger-mapping:
+      - trigger-name: "T1800_Event_Ticketanlage"
+        action: "created"
       - trigger-name: "T2800_Event_Statusaenderung"
         action: "state_changed"
-      - trigger-name: "T2805_Event_Nachricht_In_Postkorb"
-        action: "send_to_postbox"
+      - trigger-name: "T2801_Event_Aenderung_Gruppe"
+        action: "group_changed"
       - trigger-name: "T2802_Event_Neuer_OeffentlicherArtikelAgent"
-        action: "new_article_agent_public"
+        action: "article_created_public"
       - trigger-name: "T2803_Event_Neuer_Artikel_Kunde"
-        action: "new_article_customer"
+        action: "article_created_customer"
       - trigger-name: "T2804_Event_Neuer_InternerArtikel"
-        action: "new_article_agent_internal"
+        action: "article_created_internal"
+      - trigger-name: "T2805_Event_Nachricht_in_Postkorb"
+        action: "send_to_postbox"
+      - trigger-name: "T2806_Event_Neues_Ticket"
+        action: "ticket_created"
       - trigger-name: "T2807_Coo_target_geaendert"
         action: "coo_target_changed"
 
