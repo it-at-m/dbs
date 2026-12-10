@@ -7,30 +7,32 @@ on:
       - "main"
 
 jobs:
+  check-changes:
+    name: Check changed modules
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      build-matrix: ${{ steps.modules.outputs.build-matrix }}
+      has-modules: ${{ steps.modules.outputs.has-modules }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - name: Select changed modules
+        id: modules
+        run: bash .github/scripts/detect-changed-modules.sh
+
   build:
+    needs: check-changes
+    if: needs.check-changes.outputs.has-modules == 'true'
     runs-on: ubuntu-latest
     env:
       TZ: Europe/Berlin # timezone
     strategy:
       fail-fast: false
-      matrix:
-        include:
-          - app-path: login-webcomponent
-            build-image: true
-          - app-path: personalization-service
-            build-image: true
-          - app-path: personalization-webcomponents
-            build-image: true
-          - app-path: ticketing-eai/api-client-internal
-            build-image: false
-          - app-path: ticketing-eventing/eventing-service
-            build-image: true
-          - app-path: ticketing-eventing/handler-core
-            build-image: false
-          - app-path: ticketing-eventing/mail-handler-service
-            build-image: true
-          - app-path: ticketing-eventing/dms-handler-service
-            build-image: true
+      matrix: ${{ fromJSON(needs.check-changes.outputs.build-matrix) }}
 
     steps:
       - uses: it-at-m/lhm_actions/action-templates/actions/action-checkout@9bde6576151908ace5f517ca623fea3b98600cb7 # v1.6.5
