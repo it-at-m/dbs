@@ -122,23 +122,24 @@ java_entries=$(for module in "${java_modules[@]}"; do
   fi
 done | jq -s -c '.')
 
-javascript_entries=$(for module in login-webcomponent personalization-webcomponents; do
-  if [[ -n "${selected[$module]:-}" ]]; then
-    jq -cn --arg path "./$module" '{"build-path": $path}'
-  fi
+all_java_entries=$(for module in "${java_modules[@]}"; do
+  jq -cn --arg path "./$module" '{"build-path": $path}'
 done | jq -s -c '.')
 
 build_matrix=$(jq -cn --argjson include "$build_entries" '{include: $include}')
 java_matrix=$(jq -cn --argjson include "$java_entries" '{include: $include}')
-javascript_matrix=$(jq -cn --argjson include "$javascript_entries" '{include: $include}')
+all_java_matrix=$(jq -cn --argjson include "$all_java_entries" '{include: $include}')
 has_java=$(jq -cn --argjson entries "$java_entries" '$entries | length > 0')
-has_javascript=$(jq -cn --argjson entries "$javascript_entries" '$entries | length > 0')
+has_javascript=false
+if [[ -n "${selected[login-webcomponent]:-}" || -n "${selected[personalization-webcomponents]:-}" ]]; then
+  has_javascript=true
+fi
 has_modules=$(jq -cn --argjson entries "$build_entries" '$entries | length > 0')
 
 {
   printf 'build-matrix=%s\n' "$build_matrix"
   printf 'java-matrix=%s\n' "$java_matrix"
-  printf 'javascript-matrix=%s\n' "$javascript_matrix"
+  printf 'all-java-matrix=%s\n' "$all_java_matrix"
   printf 'has-modules=%s\n' "$has_modules"
   printf 'java=%s\n' "$has_java"
   printf 'javascript-typescript-vue=%s\n' "$has_javascript"
