@@ -29,6 +29,7 @@ public class ApiClientAutoConfiguration {
 
         final WebClient webClient = ApiClient.buildWebClientBuilder()
                 .filter(oauthFilter)
+                .codecs(configurer -> configurer.defaultCodecs().maxInMemorySize(Math.toIntExact(apiClientProperties.getMaxInMemorySize().toBytes())))
                 .build();
 
         final ApiClient apiClient = new ApiClient(webClient);
