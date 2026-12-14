@@ -22,6 +22,10 @@ on:
           - ticketing-eventing/handler-core
           - ticketing-eventing/mail-handler-service
           - ticketing-eventing/dms-handler-service
+      mavenDArgsInput:
+        type: string
+        description: Additional Arguments for Maven Release
+        required: false
 
 jobs:
   release-maven:
@@ -39,6 +43,7 @@ jobs:
           app-path: ${{ github.event.inputs.app-path }}
           releaseVersion: ${{ github.event.inputs.releaseVersion }}
           developmentVersion: ${{ github.event.inputs.developmentVersion }}
+          mavenDArgsInput: ${{ github.event.inputs.mavenDArgsInput }}
           SIGN_KEY_PASS: ${{ secrets.gpg_passphrase }}
           CENTRAL_USERNAME: ${{ secrets.sonatype_username }}
           CENTRAL_PASSWORD: ${{ secrets.sonatype_password }}
