@@ -40,7 +40,7 @@
     "eslint": "9.39.5",
     "eslint-plugin-vue": "10.12.1",
     "prettier": "3.10.2",
-    "typescript": "5.9.3",
+    "typescript": "7.0.2",
     "vite": "7.3.8",
     "vite-plugin-vue-devtools": "8.2.1",
     "vitest": "4.1.12",
