@@ -10,8 +10,8 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 @SpringBootApplication
 @ConfigurationPropertiesScan
 @SuppressWarnings("PMD.UseUtilityClass")
-public class DbsTicketingEventingDmsService {
+public class DbsTicketingEventingDmsHandlerService {
     public static void main(final String[] args) {
-        SpringApplication.run(DbsTicketingEventingDmsService.class, args);
+        SpringApplication.run(DbsTicketingEventingDmsHandlerService.class, args);
     }
 }

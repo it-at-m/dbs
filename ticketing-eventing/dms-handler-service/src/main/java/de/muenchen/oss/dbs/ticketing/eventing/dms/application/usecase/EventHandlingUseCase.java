@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -172,6 +173,7 @@ public class EventHandlingUseCase implements EventHandlerInPort {
         return str != null && !str.isEmpty();
     }
 
+    @SuppressWarnings({ "PMD.CyclomaticComplexity", "PMD.CognitiveComplexity" })
     private List<DmsContentObjectRequest> processTicketHistoryAndCommunication(final TicketInternal ticket, final List<ArticleInternal> articles,
             final DmsTarget dmsTarget, final List<DmsContentObjectInfo> dmsContentObjectInfos) {
         final List<DmsContentObjectRequest> addToIncomingContentObject = new ArrayList<>(List.of());
@@ -190,7 +192,16 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             if (dmsHistoryContentObject == null) {
                 addToIncomingContentObject.add(historyContentObject);
             } else {
-                dmsOutPort.updateContentObject(new DmsTarget(dmsHistoryContentObject.getCoo(), dmsTarget), historyContentObject);
+                try {
+                    dmsOutPort.updateContentObject(new DmsTarget(dmsHistoryContentObject.getCoo(), dmsTarget), historyContentObject);
+                } catch (DmsException e) {
+                    if (e.getStatus() == HttpStatus.BAD_REQUEST) {
+                        sendMailToLastUpdater(ticket, dmsHandlerProperties.getEAkteCommunicationErrorSubject(),
+                                dmsHandlerProperties.getEAkteCommuniationSubjectBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget(),
+                                        e.getDmsError()));
+                    }
+                    throw e;
+                }
             }
 
             final DmsContentObjectInfo dmsCommunicationContentObject = getContentObject(dmsContentObjectInfos, dmsHandlerProperties.getCommunicationFilename(),
@@ -199,7 +210,16 @@ public class EventHandlingUseCase implements EventHandlerInPort {
             if (dmsCommunicationContentObject == null) {
                 addToIncomingContentObject.add(communicationContentObject);
             } else {
-                dmsOutPort.updateContentObject(new DmsTarget(dmsCommunicationContentObject.getCoo(), dmsTarget), communicationContentObject);
+                try {
+                    dmsOutPort.updateContentObject(new DmsTarget(dmsCommunicationContentObject.getCoo(), dmsTarget), communicationContentObject);
+                } catch (DmsException e) {
+                    if (e.getStatus() == HttpStatus.BAD_REQUEST) {
+                        sendMailToLastUpdater(ticket, dmsHandlerProperties.getEAkteCommunicationErrorSubject(),
+                                dmsHandlerProperties.getEAkteCommuniationSubjectBody().formatted(ticket.getNumber(), ticket.getEakteCooTarget(),
+                                        e.getDmsError()));
+                    }
+                    throw e;
+                }
             }
 
         }
