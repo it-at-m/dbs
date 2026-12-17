@@ -11,7 +11,7 @@
 
     <groupId>de.muenchen.oss.dbs.ticketing.eventing</groupId>
     <artifactId>dms-handler-service</artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>0.0.2-SNAPSHOT</version>
     <name>dms-service</name>
     <description>DBS ticketing eventing service which handles events from eventing-service by creating and updating documents in a dms</description>
     <url>https://github.com/it-at-m/dbs</url>
