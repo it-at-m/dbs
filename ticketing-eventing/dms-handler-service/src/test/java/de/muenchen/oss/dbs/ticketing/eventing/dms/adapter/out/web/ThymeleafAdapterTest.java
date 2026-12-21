@@ -127,6 +127,7 @@ class ThymeleafAdapterTest {
         article.setFrom("From" + articleId);
         article.setCreatedAt(OffsetDateTime.now());
         article.setSubject("Subject" + articleId);
+        article.setSender(ArticleInternal.SenderEnum.AGENT);
         article.setType(ArticleInternal.TypeEnum.WEB);
         article.setAttachments(attachments);
         return article;
