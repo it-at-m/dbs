@@ -21,7 +21,8 @@ spring:
         binder:
           auto-create-topics: false
           consumerProperties:
-            max.poll.records: 20
+            max.poll.interval.ms: 1500000
+            max.poll.records: 5
             auto.offset.reset: latest
   kafka:
     consumer:
