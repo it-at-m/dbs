@@ -174,7 +174,9 @@
                 padding:20px;
             ">
                 <div th:each="article : ${articles}">
-                    <article th:style="'width:95%; margin:20px auto; background:white; ' + (${article.sender.name == 'CUSTOMER'} ? 'border:1px solid #d7d7d7;' : 'border:5px dashed orange;')">
+                    <article
+                            th:style="'width:95%; margin:20px auto; background:white; ' + (${article.internal == false} ? 'border:1px solid #d7d7d7;' : 'border:5px dashed orange;')"
+                    >
 
                         <header style="
                             background:#e8eef2;
